@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Environments
+env/
+venv/
+ENV/
+.venv/
+
+# Secrets — never commit API keys or tokens
+.env
+*.token
+
+# Dataset shards (large binary files)
+downloaded_shards/
+dataset_cache/
+training_json.npy
+*.npy
+*.npz
+
+# Outputs
+outputs/
+
+# IDE
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,129 @@
+syntax = "proto2";
+
+package waymo.open_dataset;
+
+message MapPoint {
+  optional double x = 1;
+  optional double y = 2;
+  optional double z = 3;
+}
+
+message Crosswalk {
+  repeated MapPoint polygon = 1;
+}
+
+message StopSign {
+  repeated int64 lane = 1;
+  optional MapPoint position = 2;
+}
+
+// Lane marking lines painted on the road surface.
+// Field numbers verified against Waymo Motion Dataset TFRecord binary encoding.
+message RoadLine {
+  enum RoadLineType {
+    TYPE_UNKNOWN              = 0;
+    TYPE_BROKEN_SINGLE_WHITE  = 1;
+    TYPE_SOLID_SINGLE_WHITE   = 2;
+    TYPE_SOLID_DOUBLE_WHITE   = 3;
+    TYPE_BROKEN_SINGLE_YELLOW = 4;
+    TYPE_BROKEN_DOUBLE_YELLOW = 5;
+    TYPE_SOLID_SINGLE_YELLOW  = 6;
+    TYPE_SOLID_DOUBLE_YELLOW  = 7;
+    TYPE_PASSING_DOUBLE_YELLOW = 8;
+  }
+  optional RoadLineType type = 1;   // field 1 in actual Waymo binary
+  repeated MapPoint polyline = 2;   // field 2 in actual Waymo binary
+}
+
+// Physical road boundaries (curbs, medians).
+// Field numbers verified against Waymo Motion Dataset TFRecord binary encoding.
+message RoadEdge {
+  enum RoadEdgeType {
+    TYPE_UNKNOWN            = 0;
+    TYPE_ROAD_EDGE_BOUNDARY = 1;
+    TYPE_ROAD_EDGE_MEDIAN   = 2;
+  }
+  optional RoadEdgeType type = 1;   // field 1 in actual Waymo binary
+  repeated MapPoint polyline = 2;   // field 2 in actual Waymo binary
+}
+
+message LaneCenter {
+  enum LaneType {
+    TYPE_UNDEFINED     = 0;
+    TYPE_FREEWAY       = 1;
+    TYPE_SURFACE_STREET = 2;
+    TYPE_BIKE_LANE     = 3;
+  }
+  optional float speed_limit_mph = 1;
+  optional LaneType type = 2;
+  repeated MapPoint polyline = 8;
+  repeated int64 entry_lanes = 9 [packed=true];
+}
+
+message MapFeature {
+  optional int64 id = 1;
+
+  oneof feature_data {
+    LaneCenter lane      = 3;
+    RoadLine road_line   = 4;   // field 4 in actual Waymo binary (not 6)
+    RoadEdge road_edge   = 5;
+    StopSign stop_sign   = 7;
+    Crosswalk crosswalk  = 8;
+  }
+}
+
+message TrafficSignalLaneState {
+  optional int64 lane = 1;
+  enum State {
+    LANE_STATE_UNKNOWN          = 0;
+    LANE_STATE_ARROW_STOP       = 1;
+    LANE_STATE_ARROW_CAUTION    = 2;
+    LANE_STATE_ARROW_GO         = 3;
+    LANE_STATE_STOP             = 4;
+    LANE_STATE_CAUTION          = 5;
+    LANE_STATE_GO               = 6;
+    LANE_STATE_FLASHING_STOP    = 7;
+    LANE_STATE_FLASHING_CAUTION = 8;
+  }
+  optional State state = 2;
+}
+
+message DynamicMapState {
+  repeated TrafficSignalLaneState lane_states = 1;
+}
+
+message ObjectState {
+  optional double center_x   = 2;
+  optional double center_y   = 3;
+  optional double center_z   = 4;
+  optional float  length     = 5;
+  optional float  width      = 6;
+  optional float  height     = 7;
+  optional float  heading    = 8;
+  optional float  velocity_x = 9;
+  optional float  velocity_y = 10;
+  optional bool   valid      = 11;
+}
+
+message Track {
+  enum ObjectType {
+    TYPE_UNSET     = 0;
+    TYPE_VEHICLE   = 1;
+    TYPE_PEDESTRIAN = 2;
+    TYPE_CYCLIST   = 3;
+    TYPE_OTHER     = 4;
+  }
+
+  optional int32 id          = 1;
+  optional ObjectType object_type = 2;
+  repeated ObjectState states = 3;
+}
+
+message Scenario {
+  repeated double timestamps_seconds = 1;
+  repeated Track tracks              = 2;
+  optional string scenario_id        = 5;
+  optional int32 sdc_track_index     = 6;
+  repeated DynamicMapState dynamic_map_states = 7;
+  repeated MapFeature map_features   = 8;
+}

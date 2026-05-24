@@ -1,0 +1,7 @@
+numpy>=1.24.0
+matplotlib>=3.7.0
+tqdm>=4.65.0
+scipy>=1.10.0
+opencv-python>=4.7.0
+protobuf>=3.20.0
+# waymo-open-dataset-tf-2-11-0  # only needed for generate_scenewise_data.py
